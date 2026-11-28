@@ -3,11 +3,11 @@ package uk.co.charliestenacity.landscape;
 import java.util.Random;
 
 final class Terrain {
-    static final int MAX_EDGES = 1024;
+    static final int MAX_EDGES = 4096;
     static final int DEFAULT_ROUGHNESS = 50;
     static final int DEFAULT_HEIGHT = 100;
     static final int MAX_ROUGHNESS = 100;
-    static final int MAX_HEIGHT = 1_000;
+    static final int MAX_HEIGHT = 2_000;
     static final double SIZE = 800.0;
     private static final double MOON_RADIUS = 1_738_100.0;
 
