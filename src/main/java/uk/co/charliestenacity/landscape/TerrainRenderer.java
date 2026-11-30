@@ -22,7 +22,9 @@ final class TerrainRenderer {
         Arrays.fill(pixels, 0x18202b);
         depths = new float[pixels.length];
         Arrays.fill(depths, Float.NEGATIVE_INFINITY);
-        int vertices = terrain.stride * terrain.stride;
+        int previewEdges = Math.min(terrain.edges, TerrainExport.MAX_TILE_EDGES);
+        int stride = previewEdges + 1;
+        int vertices = stride * stride;
         x = new double[vertices];
         y = new double[vertices];
         z = new double[vertices];
@@ -33,12 +35,14 @@ final class TerrainRenderer {
         double scale = 0.91 * Math.min(width, height)
                 / Math.hypot(Terrain.SIZE * Math.sqrt(2), terrain.max - terrain.min);
         double centerY = (terrain.max + terrain.min) / 2;
-        for (int row = 0; row <= terrain.edges; row++) {
-            for (int col = 0; col <= terrain.edges; col++) {
-                int index = row * terrain.stride + col;
-                double worldX = terrain.coordinate(col);
-                double worldY = terrain.height(col, row) - centerY;
-                double worldZ = terrain.coordinate(row);
+        for (int row = 0; row <= previewEdges; row++) {
+            for (int col = 0; col <= previewEdges; col++) {
+                int index = row * stride + col;
+                int sourceX = col * terrain.edges / previewEdges;
+                int sourceZ = row * terrain.edges / previewEdges;
+                double worldX = terrain.coordinate(sourceX);
+                double worldY = terrain.height(sourceX, sourceZ) - centerY;
+                double worldZ = terrain.coordinate(sourceZ);
                 double turnedX = cosYaw * worldX + sinYaw * worldZ;
                 double turnedZ = -sinYaw * worldX + cosYaw * worldZ;
                 double tiltedY = cosPitch * worldY - sinPitch * turnedZ;
@@ -49,11 +53,11 @@ final class TerrainRenderer {
             }
         }
 
-        for (int row = 0; row < terrain.edges; row++) {
-            for (int col = 0; col < terrain.edges; col++) {
-                int a = row * terrain.stride + col;
+        for (int row = 0; row < previewEdges; row++) {
+            for (int col = 0; col < previewEdges; col++) {
+                int a = row * stride + col;
                 int b = a + 1;
-                int c = a + terrain.stride;
+                int c = a + stride;
                 int d = c + 1;
                 triangle(a, c, b);
                 triangle(b, c, d);

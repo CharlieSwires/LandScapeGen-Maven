@@ -55,6 +55,6 @@ public final class LandscapeGen {
     private static void usage() {
         System.out.println("Usage: java -jar landscape-gen-1.0.0.jar [seed edges [roughness [craterHeight [fractalHeight]]]]");
         System.out.println("       java -jar landscape-gen-1.0.0.jar --export seed edges [roughness [craterHeight [fractalHeight]]]");
-        System.out.println("Whole-number ranges: roughness 0–100%, crater and fractal heights 0–1000%. Defaults: roughness 50, crater height 100, fractal height 100.");
+        System.out.println("Whole-number ranges: roughness 0–100%, crater and fractal heights 0–2000%. Defaults: roughness 50, crater height 100, fractal height 100.");
     }
 }
