@@ -3,7 +3,7 @@ package uk.co.charliestenacity.landscape;
 import java.util.Random;
 
 final class Terrain {
-    static final int MAX_EDGES = 4096;
+    static final int MAX_EDGES = 5120;
     static final int DEFAULT_ROUGHNESS = 50;
     static final int DEFAULT_HEIGHT = 100;
     static final int MAX_ROUGHNESS = 100;

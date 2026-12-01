@@ -44,6 +44,7 @@ For up to 1,024 edges, the export uses the three filenames above. Larger exports
 
 | Edges per side | Tile grid | Edges along each axis |
 | --- | --- | --- |
+| 2,048 | 2 × 2 | 1,024 + 1,024 |
 | 2,046 | 2 × 2 | 1,024 + 1,022 |
 | 4,096 | 4 × 4 | 1,024 + 1,024 + 1,024 + 1,024 |
 
@@ -55,19 +56,33 @@ To export a full 4,096-edge landscape, allow roughly 2 GB of disk space and run 
 java -Xmx512m -jar dist/landscape-gen-1.0.0.jar --export 42 4096
 ```
 
-### Blender or Unity mesh
+### Blender mesh import
 
-In Blender, choose **File → Import → Wavefront (.obj)**. For a tiled OBJ import, keep the same transform and origin for every piece. Use **−Z Forward** and **Y Up** to import the surface horizontally. For a Unity mesh, copy `terrain.obj` into your project's `Assets` folder and use the imported model. To compare it against Unity Terrain, check the model import scale and axis conversion.
+Choose **File → Import → Wavefront (.obj)**. Use **−Z Forward** and **Y Up** to import the surface horizontally. For a tiled export, apply the same import transform to every OBJ and leave the pieces at a common origin.
 
-### Unity 6 editable Terrain
+### Import a whole landscape into Unity 6
 
-1. Copy `unity/Assets/Editor/LandScapeGenTerrainImporter.cs` to the `Assets/Editor` folder of your Unity project.
-2. Open the target scene and choose **Tools → LandScapeGen → Import Terrain…**. Select the exported `terrain.json` or one numbered tile JSON. For tiled exports, repeat for each JSON. The importer reads the tile size and position from the JSON.
-3. Unity creates a native TerrainData asset in `Assets` and places the Terrain object with its TerrainCollider in the scene. Save the scene.
+Replace `unity/Assets/Editor/LandScapeGenTerrainImporter.cs` in this repository. Copy that script over the existing importer in your Unity project's `Assets/Editor` folder. Keep the existing script `.meta` file if Unity has already created one.
 
-For single-tile exports the generator selects the smallest size that provides at least as many intervals per side as the source mesh, with a minimum of 32 intervals. For example, 300 edges exports a 513 × 513 heightmap. Where resolutions differ, the exporter samples the generated triangles. Unity Terrain uses its own grid and level of detail. Use the OBJ when you need the original faces and diagonal layout.
+1. Open the scene you want to populate and make it the active scene.
+2. Choose **Tools → LandScapeGen → Import Terrain…**. This opens a Unity Editor window.
+3. Click **Browse…** and select one LandScapeGen export folder, the folder containing the tile files directly.
+4. Choose an import mode, then click **Import into active scene**.
 
-You can also use **Terrain Settings → Import Raw** in Unity, with 16-bit depth, Windows byte order, and the dimensions from `terrain.json`. For numbered tiles use dimensions `(sizeX, heightRange, sizeZ)` and position `(originX, baseY, originZ)`. For a single tile use dimensions `(size, heightRange, size)` and position `(-size/2, baseY, -size/2)`. Check that the first RAW row maps to the terrain's minimum Z edge. The included importer applies those settings automatically.
+| Mode | Files read from the export folder | Scene result |
+| --- | --- | --- |
+| **RAW heightmaps (Unity Terrain)** | Each `terrain*.json` and its matching `.raw` | Editable Terrain objects with TerrainColliders. |
+| **OBJ meshes** | Each `terrain*.obj` | Imported model instances. **Add MeshColliders** is enabled by default. |
+
+The window imports the entire set under one parent in the active scene. Save the scene to keep the placement. Both modes support single-tile exports. A 4,096-edge export imports all 16 tiles in one operation.
+
+**RAW placement.** Each RAW is a 16-bit height grid. Its matching JSON provides the resolution, horizontal origin and dimensions, base elevation and height range. The importer creates one `TerrainData.asset` per tile, positions the Terrain objects from the JSON and links the neighbouring tiles so their levels of detail meet at their borders. Keep the RAW and JSON files together. The source export folder can stay outside the Unity project.
+
+**OBJ placement.** Every OBJ already contains its offset in its vertex coordinates. The importer copies the OBJs into the project and instantiates them at a shared origin, using Unity's normal model import. The script reads only the OBJ files in this mode, so the RAW and JSON files can be omitted.
+
+**Unity `.meta` files.** Unity automatically creates these for imported OBJs, generated TerrainData assets and their folder. They store asset GUIDs and import settings. The saved scene stores the object transforms, with RAW tile placement computed from the JSON. Keep each asset and its `.meta` file together and commit both if you use Git.
+
+Use RAW mode to avoid importing the large OBJ files into the Unity project. Unity Terrain renders its own height grid with levels of detail. Use OBJ mode when you need the exported mesh topology.
 
 ## Original notices
 
